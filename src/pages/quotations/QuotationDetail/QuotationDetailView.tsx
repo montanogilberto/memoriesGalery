@@ -1,17 +1,18 @@
 import { IonButton, IonIcon, IonItem, IonLabel, IonList, IonToast } from '@ionic/react';
-import { cloudOfflineOutline, copyOutline, createOutline, documentTextOutline, downloadOutline, shareSocialOutline } from 'ionicons/icons';
+import { cloudOfflineOutline, copyOutline, createOutline, documentTextOutline, downloadOutline, receiptOutline, shareSocialOutline } from 'ionicons/icons';
 import { AppPage } from '../../../components/ui/AppPage';
 import { BusyLabel } from '../../../components/ui/BusyLabel';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { PageLoader } from '../../../components/ui/PageLoader';
 import { RemoteStatus } from '../../../components/ui/RemoteStatus';
 import { StatusBadge } from '../../../components/ui/StatusBadge';
+import { StatusChange } from '../../../components/ui/StatusChange';
 import { PAYMENT_STATUS, QUOTATION_STATUS, RECEIPT_STATUS } from '../../../components/ui/statusMaps';
 import { DocumentPreview } from '../../../documents/DocumentPreview';
-import { receiptFolio } from '../../../documents/receiptDocument';
 import { fmtDay, fmtMXN } from '../../../utils/format';
-import { StatusChange } from './components/StatusChange';
+import { PAYMENT_METHODS } from '../../../utils/paymentMethod';
 import { useQuotationDetail } from './QuotationDetailLogic';
+import { ACTION_COPY } from './statusCopy';
 
 export function QuotationDetailView() {
   const vm = useQuotationDetail();
@@ -24,22 +25,30 @@ export function QuotationDetailView() {
         {state.kind === 'ready' && !q && <EmptyState icon={documentTextOutline} title="Esta cotización no existe" />}
         {q && (
           <>
-            <div className="quo-status">
+            <div className="rec-status">
               <StatusBadge status={q.status} map={QUOTATION_STATUS} />
               {q.status !== 'draft' && <StatusBadge status={q.paymentStatus} map={PAYMENT_STATUS} />}
             </div>
             {q.statusReason && <p className="app-note">Motivo: {q.statusReason}</p>}
             {!q.isCurrent && q.status !== 'draft' && <p className="app-note">Hay una versión más reciente de esta cotización.</p>}
             {vm.draftVersion && (
-              <p className="quo-linked">
+              <p className="rec-linked">
                 Hay un borrador de la versión {vm.draftVersion.versionNumber}.
                 <IonButton fill="clear" size="small" routerLink={`/quotations/${vm.draftVersion.quotationId}`}>Abrir</IonButton>
               </p>
             )}
 
-            <StatusChange vm={vm} />
+            <StatusChange
+              actions={vm.actions} copy={ACTION_COPY} asking={vm.asking} onAsk={vm.ask} onConfirm={() => { void vm.confirm(); }}
+              reason={vm.reason} onReason={vm.setReason} reasonRequired={vm.asking === 'cancel' && q.status === 'reserved'} disabled={running}
+            />
 
             <div className="app-actions">
+              {vm.canPay && (
+                <IonButton fill="outline" disabled={running} routerLink={`/quotations/${vm.id}/payment`}>
+                  <IonIcon slot="start" icon={receiptOutline} aria-hidden="true" />Registrar pago
+                </IonButton>
+              )}
               {q.status === 'draft' && (
                 <IonButton fill="outline" disabled={running} routerLink={`/quotations/${vm.id}/edit`}>
                   <IonIcon slot="start" icon={createOutline} aria-hidden="true" />Editar
@@ -69,7 +78,7 @@ export function QuotationDetailView() {
             </div>
 
             {q.status !== 'draft' && (
-              <dl className="app-figures quo-figures">
+              <dl className="app-figures rec-figures">
                 <div><dt>Total acordado</dt><dd>{fmtMXN(q.agreedTotal)}</dd></div>
                 <div><dt>Pagado</dt><dd>{fmtMXN(q.paidAmount)}</dd></div>
                 <div><dt>Por pagar</dt><dd>{fmtMXN(q.balanceDue)}</dd></div>
@@ -88,10 +97,10 @@ export function QuotationDetailView() {
                 <IonList lines="none">
                   {q.payments.map(p => (
                     <IonItem key={p.paymentReceiptId} routerLink={`/receipts/${p.paymentReceiptId}`} detail>
-                      <IonLabel><h3>Recibo {receiptFolio(p.receiptNumber)}</h3><p>{fmtDay(p.paymentDate)}</p></IonLabel>
+                      <IonLabel><h3>{p.receiptNumber ?? 'Sin recibo'}</h3><p>{fmtDay(p.paymentDate)} · {PAYMENT_METHODS[p.paymentMethod]}</p></IonLabel>
                       <div slot="end" className="app-amount">
                         <strong>{fmtMXN(p.total)}</strong>
-                        <StatusBadge status={p.cancelled ? 'cancelled' : 'issued'} map={RECEIPT_STATUS} />
+                        <StatusBadge status={p.status} map={RECEIPT_STATUS} />
                       </div>
                     </IonItem>
                   ))}

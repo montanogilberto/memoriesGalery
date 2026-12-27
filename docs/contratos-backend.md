@@ -1,7 +1,8 @@
 # Notas para conectar el backend
 
 Según la sesión que escribió el backend (`smartloans_backend`, rama `feat/quotations`).
-Ningún SP se ha ejecutado en SQL Server: confirmar cada punto al conectar.
+El cliente ya está escrito según estos contratos (`src/api`), probado solo con respuestas de ejemplo.
+Ningún SP se ha ejecutado en SQL Server: confirmar cada punto al encenderlo.
 
 ## Común
 - Fechas en UTC con `Z`; `updated_at` se regresa sin cambios como `expectedUpdatedAt` (null si nunca se actualizó).
@@ -30,7 +31,7 @@ Ningún SP se ha ejecutado en SQL Server: confirmar cada punto al conectar.
 - `quotationId` debe ser la versión en vigor. Si cambió después del borrador, `confirm` responde `QUOTATION_NOT_PAYABLE`: guardar otra vez con el nuevo id.
 - **Enviar siempre `expectedUpdatedAt` en `confirm`**: solo se revisa si viene.
 - El límite del saldo se revisa en `confirm`, no en `save_draft`. En un borrador `remainingBalance` puede ser negativo; sin cotización `balance` es null.
-- `paymentReference`: en `transfer` se acepta la clave de rastreo completa; con otra forma de pago se rechazan 13 o más dígitos, aun con espacios o guiones. Decidido por el usuario; el cambio en el SP se pidió a la sesión "Error".
+- `paymentReference`: en `transfer` se acepta la clave de rastreo completa; con otra forma de pago se rechazan 13 o más dígitos, aun con espacios o guiones. Máximo 60 caracteres. Ya está en el SP, sin ejecutar en SQL Server.
 - Cancelado antes de emitir: `currentPayment` 0. Cancelado después: importes congelados.
 - `issue` repetido regresa el mismo recibo; `confirm` repetido responde `INVALID_TRANSITION`: recargar con `get`.
 - `eventCustomerId` o `quotationId` desconocido: 404 con `field`.

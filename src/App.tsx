@@ -46,6 +46,8 @@ export function App() {
               <Route path="/dashboard" element={<DashboardPage />} />
               <Route path="/receipts" element={<ReceiptsPage />} />
               <Route path="/receipts/new" element={<ReceiptFormPage />} />
+              <Route path="/receipts/:receiptId/edit" element={<ReceiptFormPage />} />
+              <Route path="/quotations/:quotationId/payment" element={<ReceiptFormPage />} />
               <Route path="/receipts/:receiptId" element={<ReceiptDetailPage />} />
               <Route path="/quotations" element={<QuotationsPage />} />
               <Route path="/quotations/new" element={<QuotationFormPage />} />

@@ -11,7 +11,7 @@ export function CustomerSection({ vm }: { vm: QuotationFormVM }) {
         <IonIcon slot="start" icon={peopleOutline} aria-hidden="true" />Elegir cliente guardado
       </IonButton>
       {draft.eventCustomerId !== null && (
-        <p className="quo-linked">
+        <p className="rec-linked">
           Se guardará en el historial de este cliente.
           <IonButton type="button" fill="clear" size="small" disabled={saving} onClick={() => change({ eventCustomerId: null })}>Desligar</IonButton>
         </p>

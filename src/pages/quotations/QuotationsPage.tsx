@@ -1,5 +1,5 @@
 import { QuotationsView } from './Quotations/QuotationsView';
-import './quotations.css';
+import '../../components/ui/records.css';
 
 export function QuotationsPage() {
   return <QuotationsView />;

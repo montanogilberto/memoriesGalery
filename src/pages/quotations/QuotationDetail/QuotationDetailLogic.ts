@@ -1,16 +1,18 @@
 import { useIonRouter } from '@ionic/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { saveErrorText } from '../../../api/errors';
+import { RefusedError, StaleError, saveErrorText } from '../../../api/errors';
 import {
   changeQuotationStatus, createQuotationVersion, duplicateQuotation, getQuotation, type StatusAction,
 } from '../../../api/quotationsApi';
 import { useAuth } from '../../../contexts/AuthContext';
 import { quotationMessage, quotationPages } from '../../../documents/quotationDocument';
+import { useCopyText } from '../../../hooks/useCopyText';
 import { usePdfFile } from '../../../hooks/usePdfFile';
 import { usePdfTools } from '../../../hooks/usePdfTools';
 import { useRemote } from '../../../hooks/useRemote';
 import { setFlash } from '../../../utils/flash';
+import { canReceivePayments } from '../../../utils/receiptStatus';
 import { canCreateVersion, statusActions } from '../../../utils/quotationStatus';
 import { notifyDataChanged } from '../../../utils/refreshBus';
 import { newRequestId } from '../../../utils/requestId';
@@ -37,14 +39,7 @@ export function useQuotationDetail() {
   const file = usePdfFile(pdf, pages, quotation ? `Cotización ${quotation.quotationNumber}${version}` : '', showToast);
   const message = quotation ? quotationMessage(quotation) : '';
 
-  const copyMessage = async () => {
-    try {
-      await navigator.clipboard.writeText(message);
-      showToast('Mensaje copiado.');
-    } catch {
-      showToast('No se pudo copiar el mensaje.', 'danger');
-    }
-  };
+  const copy = useCopyText(showToast);
 
   const ask = (action: StatusAction | null) => { setAsking(action); setReason(''); };
 
@@ -75,6 +70,8 @@ export function useQuotationDetail() {
       notifyDataChanged();
     } catch (err) {
       showToast(saveErrorText(err), 'danger');
+      // El rechazo puede ser porque ya cambió: se muestra cómo está ahora.
+      if (err instanceof RefusedError || err instanceof StaleError) void load();
     } finally {
       inFlight.current = false;
       setRunning(null);
@@ -102,8 +99,9 @@ export function useQuotationDetail() {
   const draftVersion = quotation?.versions.find(v => v.status === 'draft' && v.quotationId !== id);
   return {
     id, state, busy, load, quotation, pages, pdfFailed, toastProps, download: file.download, canShare: file.canShare,
-    share: () => file.share(message), copyMessage, asking, ask, reason, setReason, confirm, running, copyAs, draftVersion,
+    share: () => file.share(message), copyMessage: () => copy(message), asking, ask, reason, setReason, confirm, running, copyAs, draftVersion,
     actions: quotation ? statusActions(quotation, canManage(user?.role)) : [],
+    canPay: !!quotation && quotation.isCurrent && canReceivePayments(quotation.status) && quotation.balanceDue > 0,
     canVersion: !!quotation && canCreateVersion(quotation) && !draftVersion,
   };
 }

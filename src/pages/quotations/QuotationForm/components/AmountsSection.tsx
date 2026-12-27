@@ -13,7 +13,7 @@ export function AmountsSection({ vm }: { vm: QuotationFormVM }) {
   return (
     <>
       <h2>Importes</h2>
-      <div className="quo-pair">
+      <div className="rec-pair">
         <IonSelect
           label="Descuento" labelPlacement="stacked" fill="outline" interface="popover" disabled={saving} value={draft.discountType}
           onIonChange={e => change({ discountType: e.detail.value as QuotationDraft['discountType'], discountValue: '' })}
@@ -28,7 +28,7 @@ export function AmountsSection({ vm }: { vm: QuotationFormVM }) {
           onIonInput={e => change({ discountValue: e.detail.value ?? '' })}
         />
       </div>
-      <div className="quo-pair">
+      <div className="rec-pair">
         <IonInput
           label="Cargo adicional" labelPlacement="stacked" fill="outline" maxlength={80} placeholder="Traslado" disabled={saving}
           value={draft.additionalChargesLabel} onIonInput={e => change({ additionalChargesLabel: e.detail.value ?? '' })}
@@ -45,9 +45,9 @@ export function AmountsSection({ vm }: { vm: QuotationFormVM }) {
       <IonToggle checked={draft.showItemPrices} disabled={saving} onIonChange={e => change({ showItemPrices: e.detail.checked })}>
         Mostrar el precio de cada concepto
       </IonToggle>
-      <dl className="quo-summary">
+      <dl className="rec-summary">
         {rows.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
-        <div className="quo-grand"><dt>Total</dt><dd>{fmtMXN(amounts.total)}</dd></div>
+        <div className="rec-grand"><dt>Total</dt><dd>{fmtMXN(amounts.total)}</dd></div>
         <div><dt>Anticipo</dt><dd>{fmtMXN(amounts.depositAmount)}</dd></div>
         <div><dt>Saldo restante</dt><dd>{fmtMXN(amounts.remainingBalance)}</dd></div>
       </dl>

@@ -28,7 +28,7 @@ export function QuotationsView() {
                 placeholder="Buscar por cliente o número" aria-label="Buscar por cliente o número" debounce={300} maxlength={80}
                 value={filter.search ?? ''} onIonInput={e => vm.setFilter({ search: e.detail.value ?? '' })}
               />
-              <div className="app-tools quo-filters">
+              <div className="app-tools rec-filters">
                 <IonSelect
                   label="Estado" labelPlacement="stacked" fill="outline" interface="popover" value={filter.status ?? 'all'}
                   onIonChange={e => vm.setFilter({ status: e.detail.value === 'all' ? undefined : (e.detail.value as QuotationStatus) })}
@@ -36,7 +36,7 @@ export function QuotationsView() {
                   <IonSelectOption value="all">Todos</IonSelectOption>
                   {Object.entries(QUOTATION_STATUS).map(([value, { label }]) => <IonSelectOption key={value} value={value}>{label}</IonSelectOption>)}
                 </IonSelect>
-                <div className="quo-pair">
+                <div className="rec-pair">
                   <IonInput
                     label="Creada desde" labelPlacement="stacked" fill="outline" type="date" max={filter.dateTo}
                     value={filter.dateFrom ?? ''} onIonInput={e => vm.setFilter({ dateFrom: e.detail.value ?? '' })}

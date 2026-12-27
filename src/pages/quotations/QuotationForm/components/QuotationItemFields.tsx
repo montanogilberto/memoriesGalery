@@ -11,7 +11,7 @@ export function QuotationItemFields({ item, position, disabled, onChange, onRemo
   const unitPrice = parseMoney(item.unitPrice);
   return (
     <div className="app-item" role="group" aria-label={`Concepto ${position}`}>
-      <div className="quo-item-head">
+      <div className="rec-item-head">
         <strong>{quantity !== null && unitPrice !== null ? fmtMXN(lineTotal({ quantity, unitPrice })) : 'Falta el precio'}</strong>
         <IonButton fill="clear" color="danger" type="button" disabled={disabled} onClick={onRemove} aria-label={`Quitar concepto ${position}`}>
           <IonIcon slot="icon-only" icon={trashOutline} aria-hidden="true" />
@@ -25,7 +25,7 @@ export function QuotationItemFields({ item, position, disabled, onChange, onRemo
         label="Descripción" labelPlacement="stacked" fill="outline" autoGrow rows={2} maxlength={1000} disabled={disabled}
         value={item.description} onIonInput={e => onChange({ description: e.detail.value ?? '' })}
       />
-      <div className="quo-pair">
+      <div className="rec-pair">
         <IonInput
           label="Cantidad" labelPlacement="stacked" fill="outline" inputmode="decimal" maxlength={8} disabled={disabled}
           value={item.quantity} onIonInput={e => onChange({ quantity: e.detail.value ?? '' })}

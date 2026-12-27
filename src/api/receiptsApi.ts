@@ -1,7 +1,9 @@
-import { IS_DEMO } from '../utils/appEnv';
+import { IS_DEMO, MODULES_CONNECTED } from '../utils/appEnv';
 import type { ReceiptBalance } from '../utils/receiptMath';
 import type { SaveTarget } from './customersApi';
 import { ModuleUnavailableError } from './errors';
+import { PAGE_SIZE, callModule, findInModule, targetFields, withTexts } from './moduleClient';
+
 
 /** draft = registrado, no cuenta; confirmed = una persona dice que el dinero se recibió; issued = ya tiene recibo. */
 export type ReceiptStatus = 'draft' | 'confirmed' | 'issued' | 'cancelled';
@@ -64,14 +66,47 @@ export interface ReceiptFilter {
   dateTo?: string;
 }
 
-/**
- * Pagos recibidos y sus recibos.
- * PENDIENTE: conectar a POST /paymentReceipts (rama feat/quotations de smartloans_backend) cuando
- * esté instalado; ver docs/contratos-backend.md. Hasta entonces solo funciona en modo demostración.
- */
+type Row = Omit<Receipt, 'updatedAt'> & { updated_at: string | null };
+type Answer = { paymentReceipt: Row };
+
+const toReceipt = ({ paymentReceipt: r }: Answer): Receipt => ({
+  ...withTexts(r, ['customerPhone', 'customerAddress', 'eventType', 'paymentReference', 'notes', 'additionalChargesLabel', 'statusReason']),
+  updatedAt: r.updated_at,
+});
+
+const remote = {
+  async list({ dateFrom, dateTo, ...filter }: ReceiptFilter) {
+    const { paymentReceipts, totalCount } = await callModule<{ paymentReceipts: ReceiptSummary[]; totalCount: number }>(
+      'paymentReceipts', 'list', { ...filter, paymentDateFrom: dateFrom, paymentDateTo: dateTo, pageSize: PAGE_SIZE },
+    );
+    return { rows: paymentReceipts, totalCount };
+  },
+  async get(id: number) {
+    const found = await findInModule<Answer>('paymentReceipts', { paymentReceiptId: id });
+    return found && toReceipt(found);
+  },
+  async saveDraft(input: ReceiptInput, target: SaveTarget) {
+    return toReceipt(await callModule<Answer>('paymentReceipts', 'save_draft', { ...input, ...targetFields('paymentReceiptId', target) }));
+  },
+  async confirm(id: number, expectedUpdatedAt: string | null, allowDuplicate: boolean) {
+    return toReceipt(await callModule<Answer>('paymentReceipts', 'confirm', { paymentReceiptId: id, expectedUpdatedAt, allowDuplicate }));
+  },
+  async issue(id: number) {
+    return toReceipt(await callModule<Answer>('paymentReceipts', 'issue', { paymentReceiptId: id }));
+  },
+  async cancel(id: number, reason: string) {
+    return toReceipt(await callModule<Answer>('paymentReceipts', 'cancel', { paymentReceiptId: id, statusReason: reason }));
+  },
+  async discard(id: number) {
+    await callModule('paymentReceipts', 'discard_draft', { paymentReceiptId: id });
+  },
+};
+
+/** Pagos recibidos y sus recibos. En demostración los datos viven en memoria; el contrato está en docs/contratos-backend.md. */
 async function backend() {
   if (import.meta.env.DEV && IS_DEMO) return import('../demo/demoReceipts');
-  throw new ModuleUnavailableError();
+  if (!MODULES_CONNECTED) throw new ModuleUnavailableError();
+  return remote;
 }
 
 export async function listReceipts(filter: ReceiptFilter = {}): Promise<{ rows: ReceiptSummary[]; totalCount: number }> {

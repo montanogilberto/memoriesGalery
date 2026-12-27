@@ -8,14 +8,13 @@ export type ReceiptDocumentData = Pick<
   | 'additionalCharges' | 'additionalChargesLabel' | 'total' | 'status' | 'quotationNumber' | 'balance'
 >;
 
+/** Los mismos colores que la cotización. Sustituyen al rosa de docs/especificacion.md. */
 const COLOR = {
-  gradient: { from: '#f6aaab', to: '#8c4f73' },
-  accent: '#8c4f73',
-  ink: '#111111',
-  muted: '#5f5f5f',
-  panel: '#f0f0f0',
+  green: '#2d5c3f',
+  ink: '#2b302d',
+  muted: '#666666',
+  panel: '#f4f6f5',
   rule: '#d0d0d0',
-  total: '#222222',
   cancelled: '#b91c1c',
 };
 const LEFT = 72;
@@ -40,13 +39,13 @@ export function receiptPages(data: ReceiptDocumentData, wrap: Wrap): Shape[][] {
   ) => page.push({ kind: 'text', x, y: atY, text: printable(value), size, color, ...opts });
 
   const newPage = () => {
-    page = [{ kind: 'rect', x: 0, y: 0, w: PAGE.width, h: 15, fill: COLOR.gradient }];
+    page = [{ kind: 'rect', x: 0, y: 0, w: PAGE.width, h: 15, fill: COLOR.green }];
     pages.push(page);
     y = 48;
   };
 
   const tableHeader = () => {
-    page.push({ kind: 'rect', x: LEFT, y, w: RIGHT - LEFT, h: 27, r: 5, fill: COLOR.gradient });
+    page.push({ kind: 'rect', x: LEFT, y, w: RIGHT - LEFT, h: 27, r: 5, fill: COLOR.green });
     text(LEFT + 10, y + 17.5, 'DESCRIPCIÓN', 10, '#ffffff', { bold: true });
     text(COL_CURRENCY, y + 17.5, 'MONEDA', 10, '#ffffff', { bold: true, align: 'center' });
     text(RIGHT - 12, y + 17.5, 'TOTAL', 10, '#ffffff', { bold: true, align: 'right' });
@@ -54,9 +53,9 @@ export function receiptPages(data: ReceiptDocumentData, wrap: Wrap): Shape[][] {
   };
 
   newPage();
-  text(LEFT - 3, 86, 'MEMORIES', 19, COLOR.accent, { bold: true });
-  text(LEFT - 3, 107, 'GALLERY', 19, COLOR.accent, { bold: true });
-  text(RIGHT - 7, 78, 'RECIBO DE PAGO', 28, COLOR.ink, { bold: true, align: 'right' });
+  text(LEFT - 3, 86, 'MEMORIES', 19, COLOR.green, { bold: true });
+  text(LEFT - 3, 107, 'GALLERY', 19, COLOR.green, { bold: true });
+  text(RIGHT - 7, 78, 'RECIBO DE PAGO', 28, COLOR.green, { bold: true, align: 'right' });
   text(412, 117, 'Fecha:', 10, COLOR.ink, { align: 'right' });
   text(RIGHT - 7, 117, data.receiptDate ? fmtDocumentDate(data.receiptDate) : 'Al emitir', 9.5, COLOR.ink, { bold: true, align: 'right' });
   text(412, 134, 'Número:', 10, COLOR.ink, { align: 'right' });
@@ -125,7 +124,7 @@ export function receiptPages(data: ReceiptDocumentData, wrap: Wrap): Shape[][] {
     text(RIGHT - 12, rowY, value, 10, COLOR.ink, { bold: true, align: 'right' });
     rowY += ROW + (lines.length - 1) * LINE;
   }
-  page.push({ kind: 'rect', x: 348, y: y + amountsHeight + 13, w: RIGHT - 348, h: 34, r: 5, fill: COLOR.total });
+  page.push({ kind: 'rect', x: 348, y: y + amountsHeight + 13, w: RIGHT - 348, h: 34, r: 5, fill: COLOR.green });
   text(360, y + amountsHeight + 35.5, 'TOTAL', 14, '#ffffff', { bold: true });
   text(RIGHT - 12, y + amountsHeight + 35.5, fmtMXN(data.total), 15, '#ffffff', { bold: true, align: 'right' });
 

@@ -89,7 +89,7 @@ export const quotationRows = (): QuotationSummary[] => store.filter(q => q.isCur
   };
 }).sort((a, b) => b.quotationNumber.localeCompare(a.quotationNumber));
 
-export async function list(f: QuotationFilter): Promise<{ rows: QuotationSummary[]; totalCount: number }> {
+export async function list(f: QuotationFilter, _page = 1): Promise<{ rows: QuotationSummary[]; totalCount: number }> {
   await delay();
   const search = (f.search ?? '').trim().toLowerCase();
   const rows = quotationRows().filter(q =>

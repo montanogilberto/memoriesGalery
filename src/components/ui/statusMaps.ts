@@ -15,7 +15,7 @@ export const QUOTATION_STATUS: Record<QuotationStatus, StatusMeta> = {
 
 export const RECEIPT_STATUS: Record<ReceiptStatus, StatusMeta> = {
   draft: { label: 'Por confirmar', color: 'warning' },
-  confirmed: { label: 'Confirmado', color: 'primary' },
+  confirmed: { label: 'Confirmado', color: 'medium' },
   issued: { label: 'Emitido', color: 'success' },
   cancelled: { label: 'Cancelado', color: 'danger' },
 };

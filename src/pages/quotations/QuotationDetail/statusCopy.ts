@@ -1,7 +1,7 @@
 import type { StatusAction } from '../../../api/quotationsApi';
+import type { ActionCopy } from '../../../components/ui/StatusChange';
 
-/** Texto de cada cambio de estado: botón, explicación antes de confirmar y aviso al terminar. */
-export const ACTION_COPY: Record<StatusAction, { label: string; explain: string; done: string; danger?: boolean; reason?: boolean }> = {
+export const ACTION_COPY: Record<StatusAction, ActionCopy> = {
   send: {
     label: 'Marcar como enviada', done: 'Cotización enviada. Ya puedes descargarla o compartirla.',
     explain: 'El PDF queda en firme y ya no se edita; un cambio después será una versión nueva. La app no la manda sola: tú la compartes.',

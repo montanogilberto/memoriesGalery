@@ -116,6 +116,13 @@ async function refresh(session: Session): Promise<Session | null> {
 export async function currentSession(): Promise<Session | null> {
   const session = loadSession();
   if (!session || IS_DEMO || session.tokens.expiresAt - Date.now() > 60_000) return session;
+  return renewSession();
+}
+
+/** Renueva la sesión ahora; varias llamadas a la vez comparten la misma renovación. */
+export async function renewSession(): Promise<Session | null> {
+  const session = loadSession();
+  if (!session) return null;
   refreshing ??= refresh(session).finally(() => { refreshing = null; });
   return refreshing;
 }

@@ -25,12 +25,11 @@ componentes Ionic, sin estilos en línea, `fetch` solo en `src/api`, colores sol
 
 ## Pendiente
 
-- El módulo `quotations` del backend está escrito (rama `feat/quotations`) pero sin instalar ni probar en SQL Server.
-  Se conecta en `src/api/quotationsApi.ts`; el PDF se diseña en `src/documents/quotationDocument.ts`.
-- El módulo `paymentReceipts` del backend tampoco existe (`prd_paymentReceipt.json` en posgmo-factory).
-  Se conecta en `src/api/receiptsApi.ts`; el PDF se diseña en `src/documents/receiptDocument.ts`.
-- Tampoco existen `eventCustomers` (`prd_eventCustomer.json`, se conecta en `src/api/customersApi.ts`) ni
-  `eventCatalogItems` (`prd_eventCatalogItem.json`, `src/api/catalogApi.ts`).
-  Al conectar cada módulo, actualizar `MODULES_CONNECTED` en `src/utils/appEnv.ts`.
+- Los módulos `quotations`, `paymentReceipts`, `eventCustomers` y `eventCatalogItems` del backend están escritos
+  (rama `feat/quotations`) pero sin instalar ni probar en SQL Server. Cada uno se conecta en su archivo de `src/api`;
+  las reglas de cada contrato están en `docs/contratos-backend.md`.
+- Los PDF se diseñan en `src/documents/quotationDocument.ts` y `src/documents/receiptDocument.ts`.
+- Cotizaciones, pagos, clientes y catálogo ya llaman al backend (`src/api/moduleClient.ts`), pero apagados: encender con
+  `VITE_MODULES_CONNECTED=true` solo cuando los cuatro endpoints respondan en ese ambiente.
 - La validación de empresa y rol en el login es solo de interfaz. Los endpoints de
   cotizaciones deben validarlas a partir del token de sesión.

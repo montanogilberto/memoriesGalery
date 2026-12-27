@@ -30,7 +30,7 @@ export function QuotationFormView() {
               <CustomerSection vm={vm} />
 
               <h2>Evento</h2>
-              <div className="quo-pair">
+              <div className="rec-pair">
                 <IonInput
                   label="Fecha del evento" labelPlacement="stacked" fill="outline" type="date" disabled={saving}
                   value={draft.eventDate} onIonInput={e => change({ eventDate: e.detail.value ?? '' })}
@@ -52,7 +52,7 @@ export function QuotationFormView() {
                   onChange={fields => vm.setItem(item.key, fields)} onRemove={() => vm.removeItem(item.key)}
                 />
               ))}
-              <div className="quo-buttons">
+              <div className="rec-buttons">
                 <IonButton fill="outline" type="button" disabled={saving || full} onClick={() => vm.setPicker('catalog')}>
                   <IonIcon slot="start" icon={pricetagsOutline} aria-hidden="true" />Agregar del catálogo
                 </IonButton>
@@ -82,8 +82,8 @@ export function QuotationFormView() {
               </IonButton>
             </form>
 
-            <section aria-labelledby="quo-preview">
-              <h2 id="quo-preview">Vista previa</h2>
+            <section aria-labelledby="rec-preview">
+              <h2 id="rec-preview">Vista previa</h2>
               {vm.pages
                 ? <DocumentPreview pages={vm.pages} label="Vista previa de la cotización" />
                 : vm.pdfFailed

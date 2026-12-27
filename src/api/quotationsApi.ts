@@ -1,8 +1,10 @@
-import { IS_DEMO } from '../utils/appEnv';
+import { IS_DEMO, MODULES_CONNECTED } from '../utils/appEnv';
 import type { QuotationAmounts } from '../utils/quotationMath';
 import type { PaymentMethod, ReceiptStatus } from './receiptsApi';
 import type { SaveTarget } from './customersApi';
 import { ModuleUnavailableError } from './errors';
+import { PAGE_SIZE, callModule, findInModule, targetFields, withTexts } from './moduleClient';
+
 
 export type QuotationStatus =
   | 'draft' | 'sent' | 'accepted' | 'rejected' | 'reserved' | 'completed' | 'cancelled';
@@ -72,7 +74,8 @@ export interface QuotationSummary extends QuotationAccount {
   quotationNumber: string;
   versionNumber: number;
   customerName: string;
-  eventCustomerId: number | null;
+  /** Solo en demostración: el backend no lo incluye en la lista. */
+  eventCustomerId?: number | null;
   createdDate: string;
   eventDate: string | null;
   total: number;
@@ -94,18 +97,69 @@ export type StatusAction = 'send' | 'accept' | 'reject' | 'reserve' | 'complete'
 /** Avisos al reservar; nunca bloquean. */
 export interface ActionResult { sameDayReserved?: number; depositCovered?: boolean }
 
-/**
- * Cotizaciones de la empresa.
- * PENDIENTE: conectar a POST /quotations (rama feat/quotations de smartloans_backend) cuando esté
- * instalado; siempre con taxMode 'none'. Hasta entonces solo funciona en modo demostración.
- */
+type Row = Omit<Quotation, 'updatedAt'> & { updated_at: string | null };
+type SummaryRow = Omit<QuotationSummary, 'createdDate' | 'deposit'> & { quotationDate: string; depositAmount: number };
+
+const toQuotation = (r: Row): Quotation => ({
+  ...withTexts(r, [
+    'customerPhone', 'customerWhatsapp', 'customerEmail', 'customerAddress', 'eventType', 'eventLocation', 'notes', 'additionalChargesLabel',
+    'termsText', 'statusReason',
+  ]),
+  items: r.items.map(i => withTexts(i, ['description'])), updatedAt: r.updated_at,
+});
+/** Este módulo solo acepta dígitos y un + inicial; los clientes guardan el teléfono con formato. */
+const dialable = (phone: string) => phone.replace(/[\s().-]/g, '');
+
+const remote = {
+  async list({ dateFrom, dateTo, ...filter }: QuotationFilter, page = 1) {
+    const { quotations, totalCount } = await callModule<{ quotations: SummaryRow[]; totalCount: number }>(
+      'quotations', 'list', { ...filter, quotationDateFrom: dateFrom, quotationDateTo: dateTo, page, pageSize: PAGE_SIZE },
+    );
+    return { rows: quotations.map((q): QuotationSummary => ({ ...q, createdDate: q.quotationDate, deposit: q.depositAmount })), totalCount };
+  },
+  async get(id: number) {
+    const found = await findInModule<{ quotation: Row }>('quotations', { quotationId: id });
+    return found && toQuotation(found.quotation);
+  },
+  async saveDraft(input: QuotationInput, target: SaveTarget) {
+    const saved = await callModule<{ quotation: Row }>('quotations', 'save_draft', {
+      ...input, customerPhone: dialable(input.customerPhone), customerWhatsapp: dialable(input.customerWhatsapp), taxMode: 'none',
+      ...targetFields('quotationId', target),
+    });
+    return toQuotation(saved.quotation);
+  },
+  changeStatus: (id: number, action: StatusAction, reason: string): Promise<ActionResult> =>
+    callModule<ActionResult>('quotations', action, { quotationId: id, statusReason: reason }),
+  async createVersion(id: number, requestId: string) {
+    return toQuotation((await callModule<{ quotation: Row }>('quotations', 'create_version', { quotationId: id, clientRequestId: requestId })).quotation);
+  },
+  async duplicate(id: number, requestId: string) {
+    return toQuotation((await callModule<{ quotation: Row }>('quotations', 'duplicate', { quotationId: id, clientRequestId: requestId })).quotation);
+  },
+};
+
+/** Cotizaciones de la empresa. En demostración los datos viven en memoria; el contrato está en docs/contratos-backend.md. */
 async function backend() {
   if (import.meta.env.DEV && IS_DEMO) return import('../demo/demoQuotations');
-  throw new ModuleUnavailableError();
+  if (!MODULES_CONNECTED) throw new ModuleUnavailableError();
+  return remote;
 }
 
 export async function listQuotations(filter: QuotationFilter = {}): Promise<{ rows: QuotationSummary[]; totalCount: number }> {
   return (await backend()).list(filter);
+}
+
+/** Todas las páginas, para sumar sin dejar ninguna fuera (inicio). */
+export async function listAllQuotations(): Promise<QuotationSummary[]> {
+  const source = await backend();
+  const { rows, totalCount } = await source.list({}, 1);
+  const all = [...rows];
+  for (let page = 2; all.length < totalCount; page += 1) {
+    const next = await source.list({}, page);
+    if (next.rows.length === 0) break;
+    all.push(...next.rows);
+  }
+  return all;
 }
 
 export async function getQuotation(id: number): Promise<Quotation | null> {

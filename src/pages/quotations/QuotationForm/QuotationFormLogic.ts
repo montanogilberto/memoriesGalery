@@ -1,9 +1,10 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { listCatalog, type CatalogItem } from '../../../api/catalogApi';
-import { getCustomer, listCustomers, saveCustomer } from '../../../api/customersApi';
+import { getCustomer, saveCustomer } from '../../../api/customersApi';
 import { getQuotation, saveQuotationDraft, type Quotation } from '../../../api/quotationsApi';
 import type { PickerRow } from '../../../components/ui/PickerModal';
+import { searchCustomers } from '../../../components/ui/searchCustomers';
 import { quotationPages } from '../../../documents/quotationDocument';
 import { usePdfTools } from '../../../hooks/usePdfTools';
 import { useRemote } from '../../../hooks/useRemote';
@@ -14,10 +15,6 @@ import { newRequestId } from '../../../utils/requestId';
 import { emptyDraft, newItem, previewInput, toDraft, toQuotationInput, type DraftItem, type QuotationDraft } from './quotationDraft';
 
 export const MAX_ITEMS = 100;
-
-const searchCustomers = async (search: string): Promise<PickerRow<number>[]> =>
-  (await listCustomers({ search, includeInactive: false })).rows
-    .map(c => ({ key: c.eventCustomerId, title: c.name, detail: c.phone || c.whatsapp, value: c.eventCustomerId }));
 
 const searchCatalog = async (search: string): Promise<PickerRow<CatalogItem>[]> =>
   (await listCatalog({ search, includeInactive: false })).rows.map(i => ({
