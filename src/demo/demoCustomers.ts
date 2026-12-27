@@ -2,8 +2,9 @@
 import type { Customer, CustomerInput, CustomerRow, CustomerSummary, ListFilter, SaveTarget } from '../api/customersApi';
 import { StaleError } from '../api/errors';
 import { addDaysISO, todayISO } from '../utils/format';
-import { quotationRows } from './demoBackend';
-import { store as receipts } from './demoReceipts';
+import { countsAsPaid } from '../utils/receiptStatus';
+import { quotationRows } from './demoQuotations';
+import { receiptRows } from './demoReceipts';
 
 const delay = () => new Promise(r => setTimeout(r, 600));
 const digits = (s: string) => s.replace(/\D/g, '');
@@ -20,11 +21,10 @@ const total = (rows: { total: number }[]) => cents(rows.reduce((a, r) => a + r.t
 
 function summary(id: number): CustomerSummary {
   const quoted = quotationRows().filter(q => q.eventCustomerId === id && ['sent', 'accepted', 'reserved', 'completed'].includes(q.status));
-  const paid = receipts.filter(r => r.eventCustomerId === id && r.status === 'issued');
+  const paid = receiptRows().filter(r => r.eventCustomerId === id && countsAsPaid(r.status));
   const owed = quoted.filter(q => q.status !== 'sent');
-  const paidOnOwed = paid.filter(r => owed.some(q => q.quotationNumber === r.quotationNumber));
   return {
-    totalQuoted: total(quoted), totalReceived: total(paid), outstandingBalance: cents(total(owed) - total(paidOnOwed)),
+    totalQuoted: total(quoted), totalReceived: total(paid), outstandingBalance: cents(owed.reduce((a, q) => a + q.balanceDue, 0)),
     quotationCount: quoted.length, paymentCount: paid.length,
   };
 }

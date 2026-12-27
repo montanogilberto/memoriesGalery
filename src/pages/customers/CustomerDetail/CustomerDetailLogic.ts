@@ -17,7 +17,7 @@ export function useCustomerDetail() {
     const [found, quotations, receipts] = await Promise.all([
       getCustomer(id), listQuotations({ eventCustomerId: id }), listReceipts({ eventCustomerId: id }),
     ]);
-    return found && { ...found, quotations, receipts };
+    return found && { ...found, quotations: quotations.rows, receipts: receipts.rows };
   }, [id]));
 
   const setActive = async (isActive: boolean) => {

@@ -1,7 +1,7 @@
 import { useIonViewWillEnter } from '@ionic/react';
 import { useCallback, useEffect, useState } from 'react';
 import { ModuleUnavailableError } from '../../../api/errors';
-import { listQuotations } from '../../../api/quotationsApi';
+import { listAllQuotations } from '../../../api/quotationsApi';
 import { useAuth } from '../../../contexts/AuthContext';
 import { useToast } from '../../../hooks/useToast';
 import { todayISO } from '../../../utils/format';
@@ -23,7 +23,7 @@ export function useDashboard() {
   const load = useCallback(async () => {
     setState(prev => (prev.kind === 'ready' ? prev : { kind: 'loading' }));
     try {
-      setState({ kind: 'ready', metrics: dashboardMetrics(await listQuotations(), todayISO()) });
+      setState({ kind: 'ready', metrics: dashboardMetrics(await listAllQuotations(), todayISO()) });
     } catch (err) {
       if (err instanceof ModuleUnavailableError) {
         setState({ kind: 'unavailable' });

@@ -13,7 +13,7 @@ export function UpcomingEvents({ events }: { events: DashboardMetrics['upcoming'
         : (
           <IonList lines="none">
             {events.map(q => (
-              <IonItem key={q.quotationId}>
+              <IonItem key={q.quotationId} routerLink={`/quotations/${q.quotationId}`} detail>
                 <IonLabel className="ion-text-wrap">
                   <h3>{fmtDay(q.eventDate)}</h3>
                   <p>{q.customerName}</p>

@@ -4,6 +4,9 @@ export const fmtMXN = (n: number): string => mxn.format(n);
 /** Hoy en Hermosillo (UTC-7, sin horario de verano) como 'YYYY-MM-DD'. */
 export const todayISO = (): string => new Date(Date.now() - 7 * 3_600_000).toISOString().slice(0, 10);
 
+/** Fecha y hora UTC del backend → su día en Hermosillo 'YYYY-MM-DD'. */
+export const dayOf = (utc: string): string => new Date(Date.parse(utc) - 7 * 3_600_000).toISOString().slice(0, 10);
+
 export const addDaysISO = (iso: string, days: number): string => {
   const d = new Date(`${iso}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + days);

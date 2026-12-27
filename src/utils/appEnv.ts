@@ -12,5 +12,8 @@ export const COMPANY_ID: number = Number(import.meta.env.VITE_COMPANY_ID) || 0;
 /** Datos ficticios sin backend. `DEV` garantiza que nunca llegue a un build. */
 export const IS_DEMO: boolean = import.meta.env.DEV && import.meta.env.VITE_DEMO === 'true';
 
-/** Los módulos de captura solo existen en la demostración hasta que se conecten al backend; sin esto no se ofrecen altas. */
-export const MODULES_CONNECTED = import.meta.env.DEV && IS_DEMO;
+/**
+ * Cotizaciones, pagos, clientes y catálogo. Apagado, las pantallas dicen que el módulo no está conectado y no se ofrecen altas.
+ * Encender (VITE_MODULES_CONNECTED=true) solo cuando los cuatro endpoints respondan en el backend de ese ambiente.
+ */
+export const MODULES_CONNECTED: boolean = IS_DEMO || import.meta.env.VITE_MODULES_CONNECTED === 'true';

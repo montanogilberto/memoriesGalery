@@ -12,6 +12,9 @@ import { CustomerDetailPage } from './pages/customers/CustomerDetailPage';
 import { CustomerFormPage } from './pages/customers/CustomerFormPage';
 import { CustomersPage } from './pages/customers/CustomersPage';
 import { DashboardPage } from './pages/dashboard/DashboardPage';
+import { QuotationDetailPage } from './pages/quotations/QuotationDetailPage';
+import { QuotationFormPage } from './pages/quotations/QuotationFormPage';
+import { QuotationsPage } from './pages/quotations/QuotationsPage';
 import { ReceiptDetailPage } from './pages/receipts/ReceiptDetailPage';
 import { ReceiptFormPage } from './pages/receipts/ReceiptFormPage';
 import { ReceiptsPage } from './pages/receipts/ReceiptsPage';
@@ -43,7 +46,13 @@ export function App() {
               <Route path="/dashboard" element={<DashboardPage />} />
               <Route path="/receipts" element={<ReceiptsPage />} />
               <Route path="/receipts/new" element={<ReceiptFormPage />} />
+              <Route path="/receipts/:receiptId/edit" element={<ReceiptFormPage />} />
+              <Route path="/quotations/:quotationId/payment" element={<ReceiptFormPage />} />
               <Route path="/receipts/:receiptId" element={<ReceiptDetailPage />} />
+              <Route path="/quotations" element={<QuotationsPage />} />
+              <Route path="/quotations/new" element={<QuotationFormPage />} />
+              <Route path="/quotations/:quotationId" element={<QuotationDetailPage />} />
+              <Route path="/quotations/:quotationId/edit" element={<QuotationFormPage />} />
               <Route path="/customers" element={<CustomersPage />} />
               <Route path="/customers/new" element={<CustomerFormPage />} />
               <Route path="/customers/:customerId" element={<CustomerDetailPage />} />

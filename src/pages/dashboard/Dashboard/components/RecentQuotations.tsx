@@ -10,7 +10,7 @@ export function RecentQuotations({ rows }: { rows: QuotationSummary[] }) {
       <h2 id="dash-recent">Cotizaciones recientes</h2>
       <IonList lines="none">
         {rows.map(q => (
-          <IonItem key={q.quotationId}>
+          <IonItem key={q.quotationId} routerLink={`/quotations/${q.quotationId}`} detail>
             <IonLabel className="ion-text-wrap">
               <h3>{q.customerName}</h3>
               <p>{q.quotationNumber}</p>

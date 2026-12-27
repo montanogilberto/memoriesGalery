@@ -1,5 +1,5 @@
 import { IonContent, IonHeader, IonIcon, IonItem, IonLabel, IonList, IonMenu, IonMenuToggle, IonTitle, IonToolbar } from '@ionic/react';
-import { homeOutline, peopleOutline, pricetagsOutline, receiptOutline } from 'ionicons/icons';
+import { documentTextOutline, homeOutline, peopleOutline, pricetagsOutline, receiptOutline } from 'ionicons/icons';
 import { useLocation } from 'react-router-dom';
 
 export const MAIN_CONTENT_ID = 'main';
@@ -7,6 +7,7 @@ export const MAIN_CONTENT_ID = 'main';
 const SECTIONS = [
   { path: '/dashboard', label: 'Inicio', icon: homeOutline },
   { path: '/customers', label: 'Clientes', icon: peopleOutline },
+  { path: '/quotations', label: 'Cotizaciones', icon: documentTextOutline },
   { path: '/receipts', label: 'Recibos de pago', icon: receiptOutline },
   { path: '/products', label: 'Productos y servicios', icon: pricetagsOutline },
 ];

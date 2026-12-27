@@ -6,7 +6,6 @@ import { EmptyState } from '../../../components/ui/EmptyState';
 import { RemoteStatus } from '../../../components/ui/RemoteStatus';
 import { StatusBadge } from '../../../components/ui/StatusBadge';
 import { QUOTATION_STATUS, RECEIPT_STATUS } from '../../../components/ui/statusMaps';
-import { receiptFolio } from '../../../documents/receiptDocument';
 import { fmtDay, fmtMXN } from '../../../utils/format';
 import { useCustomerDetail } from './CustomerDetailLogic';
 
@@ -49,7 +48,7 @@ export function CustomerDetailView() {
               {data.quotations.length === 0 && <p className="app-note">Todavía no tiene cotizaciones.</p>}
               <IonList lines="none">
                 {data.quotations.map(q => (
-                  <IonItem key={q.quotationId}>
+                  <IonItem key={q.quotationId} routerLink={`/quotations/${q.quotationId}`} detail>
                     <IonLabel className="ion-text-wrap"><h3>{q.quotationNumber}</h3><p>{fmtDay(q.createdDate)}</p></IonLabel>
                     <div slot="end" className="app-amount"><strong>{fmtMXN(q.total)}</strong><StatusBadge status={q.status} map={QUOTATION_STATUS} /></div>
                   </IonItem>
@@ -57,12 +56,12 @@ export function CustomerDetailView() {
               </IonList>
             </section>
             <section className="app-section">
-              <h2>Recibos de pago</h2>
-              {data.receipts.length === 0 && <p className="app-note">Todavía no tiene recibos.</p>}
+              <h2>Pagos</h2>
+              {data.receipts.length === 0 && <p className="app-note">Todavía no tiene pagos.</p>}
               <IonList lines="none">
                 {data.receipts.map(r => (
                   <IonItem key={r.paymentReceiptId} routerLink={`/receipts/${r.paymentReceiptId}`} detail>
-                    <IonLabel className="ion-text-wrap"><h3>Recibo {receiptFolio(r.receiptNumber)}</h3><p>{fmtDay(r.receiptDate)}</p></IonLabel>
+                    <IonLabel className="ion-text-wrap"><h3>{r.receiptNumber ?? 'Sin recibo'}</h3><p>{fmtDay(r.paymentDate)}</p></IonLabel>
                     <div slot="end" className="app-amount"><strong>{fmtMXN(r.total)}</strong><StatusBadge status={r.status} map={RECEIPT_STATUS} /></div>
                   </IonItem>
                 ))}
