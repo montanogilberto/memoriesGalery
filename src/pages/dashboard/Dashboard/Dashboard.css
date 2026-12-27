@@ -1,0 +1,38 @@
+/* Teléfono primero; dos columnas desde 900px.
+   Estilo de la propuesta: títulos serif verdes, tarjetas claras con borde fino y filo en degradado. */
+.dash-toolbar ion-title { font-family: var(--app-font-brand); font-size: 1.625rem; font-weight: 400; letter-spacing: 0; }
+.dash { max-width: 1120px; margin: 0 auto; padding: 20px 16px calc(32px + var(--ion-safe-area-bottom, 0px)); }
+.dash h1 { margin: 0; font-family: var(--app-font-heading); font-size: 1.75rem; font-weight: 700; color: var(--ion-color-primary); }
+.dash section h2 {
+  margin: 28px 0 12px; font-family: var(--app-font-heading); font-size: 1.25rem; font-weight: 700;
+  color: var(--ion-color-primary);
+}
+.dash-user { margin: 4px 0 0; color: var(--ion-color-medium); }
+.dash-demo { margin: 16px 0 0; padding: 12px; border-radius: var(--app-radius-small); background: var(--app-surface-tint); }
+.dash-none { margin: 0; color: var(--ion-color-medium); }
+
+.dash-metrics {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 20px 0 0;
+}
+.dash-metrics > div {
+  background: var(--app-surface); padding: 14px;
+  border: 1px solid var(--app-line); border-radius: var(--app-radius-control);
+}
+.dash-metrics dt { font-size: .875rem; color: var(--ion-color-medium); }
+.dash-metrics dd { margin: 4px 0 0; font-size: 1.25rem; font-weight: 700; color: var(--ion-color-primary); font-variant-numeric: tabular-nums; }
+
+.dash ion-list { padding: 0; border: 1px solid var(--app-line); border-radius: var(--app-radius-control); overflow: hidden; }
+.dash ion-item { --padding-start: 14px; --inner-padding-end: 14px; }
+.dash ion-item:nth-child(even) { --background: var(--app-surface); }
+.dash ion-item h3 { font-weight: 600; }
+.dash ion-item p { color: var(--ion-color-medium); }
+.dash-amount { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; font-variant-numeric: tabular-nums; }
+
+@media (min-width: 900px) {
+  .dash { padding: 32px 32px 48px; }
+  .dash-metrics { grid-template-columns: repeat(4, 1fr); }
+  .dash-metrics > div { padding: 18px 20px; }
+  .dash-metrics dd { font-size: 1.5rem; }
+  .dash-columns { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 32px; }
+}
+.dash-quick { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; }

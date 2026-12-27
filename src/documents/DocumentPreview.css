@@ -1,0 +1,5 @@
+.doc-preview { display: grid; gap: 16px; }
+.doc-preview svg {
+  display: block; width: 100%; height: auto; background: #fff; border: 1px solid var(--app-line);
+  font-family: Helvetica, Arial, 'Liberation Sans', sans-serif;
+}

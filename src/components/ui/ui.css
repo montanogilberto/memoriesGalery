@@ -1,0 +1,7 @@
+.ui-loader, .ui-empty {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 12px; min-height: 50vh; padding: 24px; text-align: center;
+}
+.ui-loader p, .ui-empty p { margin: 0; max-width: 38ch; color: var(--ion-color-medium); line-height: 1.5; }
+.ui-empty ion-icon { font-size: 44px; }
+.ui-empty h2 { margin: 0; font-family: var(--app-font-heading); color: var(--ion-color-primary); font-size: 1.125rem; font-weight: 600; }
