@@ -5,6 +5,7 @@
 #   secret  AZURE_SWA_TOKEN   token de despliegue del Static Web App (sin él se omite el despliegue)
 #   var     VITE_COMPANY_ID   companyId de MEMORIES GALLERY (obligatoria)
 #   var     VITE_API_URL      backend del ambiente (obligatoria en dev y qa; en production es opcional)
+#   var     VITE_MODULES_CONNECTED  true cuando ese backend ya tiene los cuatro módulos (sin ella quedan apagados)
 name: CI y despliegue
 
 on:
@@ -44,6 +45,7 @@ jobs:
     env:
       VITE_COMPANY_ID: ${{ vars.VITE_COMPANY_ID }}
       VITE_API_URL: ${{ vars.VITE_API_URL }}
+      VITE_MODULES_CONNECTED: ${{ vars.VITE_MODULES_CONNECTED }}
     steps:
       - name: Revisar configuración del ambiente
         id: config
