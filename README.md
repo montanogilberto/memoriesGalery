@@ -1,7 +1,7 @@
 # MEMORIES GALLERY
 
 App Ionic React (teléfono primero) para cotizaciones de eventos. Es independiente de GMO Préstamos;
-solo comparte el backend POS GMO para iniciar sesión. Módulos actuales: **login**, **dashboard**, **clientes**, **productos y servicios** y **recibos de pago**.
+solo comparte el backend POS GMO para iniciar sesión. Módulos actuales: **login**, **dashboard**, **cotizaciones**, **clientes**, **productos y servicios** y **recibos de pago**.
 
 ```bash
 npm install
@@ -25,8 +25,8 @@ componentes Ionic, sin estilos en línea, `fetch` solo en `src/api`, colores sol
 
 ## Pendiente
 
-- El módulo `quotations` del backend no existe todavía; se genera con posgmo-factory.
-  Se conecta en `src/api/quotationsApi.ts`.
+- El módulo `quotations` del backend está escrito (rama `feat/quotations`) pero sin instalar ni probar en SQL Server.
+  Se conecta en `src/api/quotationsApi.ts`; el PDF se diseña en `src/documents/quotationDocument.ts`.
 - El módulo `paymentReceipts` del backend tampoco existe (`prd_paymentReceipt.json` en posgmo-factory).
   Se conecta en `src/api/receiptsApi.ts`; el PDF se diseña en `src/documents/receiptDocument.ts`.
 - Tampoco existen `eventCustomers` (`prd_eventCustomer.json`, se conecta en `src/api/customersApi.ts`) ni

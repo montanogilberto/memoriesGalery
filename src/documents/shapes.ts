@@ -8,7 +8,7 @@ export type Shape =
   | { kind: 'line'; x1: number; x2: number; y: number; color: string }
   | {
       kind: 'text'; x: number; y: number; text: string; size: number; color: string;
-      bold?: boolean; align?: 'left' | 'center' | 'right';
+      bold?: boolean; italic?: boolean; align?: 'left' | 'center' | 'right';
     };
 
 /** Parte un texto en renglones que caben en `width`. */

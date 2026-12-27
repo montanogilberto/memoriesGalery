@@ -1,7 +1,7 @@
 import { useIonRouter } from '@ionic/react';
 import { useMemo, useRef, useState } from 'react';
 import { ModuleUnavailableError } from '../../../api/errors';
-import { createReceipt } from '../../../api/receiptsApi';
+import { createReceipt, type PaymentMethod } from '../../../api/receiptsApi';
 import { receiptPages } from '../../../documents/receiptDocument';
 import { usePdfTools } from '../../../hooks/usePdfTools';
 import { useToast } from '../../../hooks/useToast';
@@ -20,12 +20,13 @@ export function useReceiptForm() {
   const nextKey = useRef(2);
   const [saving, setSaving] = useState(false);
   const [draft, setDraft] = useState<ReceiptDraft>(() => ({
-    receiptDate: todayISO(), customerName: '', customerPhone: '', customerAddress: '',
+    receiptDate: todayISO(), customerName: '', customerPhone: '', customerAddress: '', paymentMethod: null, paymentReference: '',
     items: [{ key: 1, description: '', amount: '' }],
   }));
 
-  const setField = (field: Exclude<keyof ReceiptDraft, 'items'>, value: string) =>
+  const setField = (field: Exclude<keyof ReceiptDraft, 'items' | 'paymentMethod'>, value: string) =>
     setDraft(d => ({ ...d, [field]: value }));
+  const setPaymentMethod = (paymentMethod: PaymentMethod) => setDraft(d => ({ ...d, paymentMethod }));
   const setItem = (key: number, change: Partial<DraftItem>) =>
     setDraft(d => ({ ...d, items: d.items.map(i => (i.key === key ? { ...i, ...change } : i)) }));
   const addItem = () =>
@@ -62,7 +63,7 @@ export function useReceiptForm() {
     }
   };
 
-  return { draft, setField, setItem, addItem, removeItem, total, pages, pdfFailed, saving, save, toastProps };
+  return { draft, setField, setPaymentMethod, setItem, addItem, removeItem, total, pages, pdfFailed, saving, save, toastProps };
 }
 
 export type ReceiptFormVM = ReturnType<typeof useReceiptForm>;

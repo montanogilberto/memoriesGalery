@@ -39,7 +39,7 @@ export function toPdf(pages: Shape[][], title: string): Blob {
       if (s.kind === 'rect') drawRect(doc, s);
       else if (s.kind === 'line') doc.setDrawColor(s.color).setLineWidth(0.75).line(s.x1, s.y, s.x2, s.y);
       else {
-        doc.setFont('helvetica', s.bold ? 'bold' : 'normal').setFontSize(s.size).setTextColor(s.color);
+        doc.setFont('helvetica', s.italic ? 'italic' : s.bold ? 'bold' : 'normal').setFontSize(s.size).setTextColor(s.color);
         doc.text(s.text, s.x, s.y, { align: s.align ?? 'left' });
       }
     }

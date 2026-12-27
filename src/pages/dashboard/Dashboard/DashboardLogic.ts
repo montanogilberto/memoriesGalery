@@ -23,7 +23,7 @@ export function useDashboard() {
   const load = useCallback(async () => {
     setState(prev => (prev.kind === 'ready' ? prev : { kind: 'loading' }));
     try {
-      setState({ kind: 'ready', metrics: dashboardMetrics(await listQuotations(), todayISO()) });
+      setState({ kind: 'ready', metrics: dashboardMetrics((await listQuotations()).rows, todayISO()) });
     } catch (err) {
       if (err instanceof ModuleUnavailableError) {
         setState({ kind: 'unavailable' });

@@ -40,7 +40,8 @@ export function DashboardView() {
           {IS_DEMO && <p className="dash-demo">Demostración: estos datos son ficticios.</p>}
           {MODULES_CONNECTED && (
             <div className="dash-quick">
-              <IonButton routerLink="/receipts/new"><IonIcon slot="start" icon={receiptOutline} aria-hidden="true" />Nuevo recibo</IonButton>
+              <IonButton routerLink="/quotations/new"><IonIcon slot="start" icon={documentTextOutline} aria-hidden="true" />Nueva cotización</IonButton>
+              <IonButton fill="outline" routerLink="/receipts/new"><IonIcon slot="start" icon={receiptOutline} aria-hidden="true" />Nuevo recibo</IonButton>
               <IonButton fill="outline" routerLink="/customers/new"><IonIcon slot="start" icon={personAddOutline} aria-hidden="true" />Nuevo cliente</IonButton>
             </div>
           )}

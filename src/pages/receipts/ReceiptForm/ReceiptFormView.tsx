@@ -1,11 +1,13 @@
 import {
-  IonBackButton, IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonInput, IonPage, IonSpinner, IonTextarea,
+  IonBackButton, IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonInput, IonPage, IonSelect, IonSelectOption, IonSpinner, IonTextarea,
   IonTitle, IonToast, IonToolbar,
 } from '@ionic/react';
 import { addOutline } from 'ionicons/icons';
 import { PageLoader } from '../../../components/ui/PageLoader';
 import { DocumentPreview } from '../../../documents/DocumentPreview';
+import type { PaymentMethod } from '../../../api/receiptsApi';
 import { fmtMXN } from '../../../utils/format';
+import { PAYMENT_METHODS } from '../../../utils/paymentMethod';
 import { ReceiptItemFields } from './components/ReceiptItemFields';
 import { MAX_ITEMS, useReceiptForm } from './ReceiptFormLogic';
 
@@ -40,6 +42,22 @@ export function ReceiptFormView() {
               label="Fecha del recibo" labelPlacement="stacked" fill="outline" type="date" disabled={vm.saving}
               value={draft.receiptDate} onIonInput={e => vm.setField('receiptDate', e.detail.value ?? '')}
             />
+
+            <h2>Pago</h2>
+            <IonSelect
+              label="Forma de pago (obligatoria)" labelPlacement="stacked" fill="outline" interface="popover" placeholder="Elegir" disabled={vm.saving}
+              value={draft.paymentMethod} onIonChange={e => vm.setPaymentMethod(e.detail.value as PaymentMethod)}
+            >
+              {Object.entries(PAYMENT_METHODS).map(([value, label]) => <IonSelectOption key={value} value={value}>{label}</IonSelectOption>)}
+            </IonSelect>
+            {draft.paymentMethod && draft.paymentMethod !== 'cash' && (
+              <IonInput
+                label={draft.paymentMethod === 'transfer' ? 'Clave de rastreo' : 'Autorización o referencia'} labelPlacement="stacked" fill="outline"
+                maxlength={60} disabled={vm.saving} value={draft.paymentReference}
+                helperText={draft.paymentMethod === 'transfer' ? 'Completa. No escribas la CLABE. No se imprime.' : 'Nunca el número de tarjeta. No se imprime.'}
+                onIonInput={e => vm.setField('paymentReference', e.detail.value ?? '')}
+              />
+            )}
 
             <h2>Conceptos</h2>
             {draft.items.map((item, i) => (

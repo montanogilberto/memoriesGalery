@@ -1,0 +1,20 @@
+.quo-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.quo-item-head { display: flex; align-items: center; justify-content: space-between; min-height: 36px; font-variant-numeric: tabular-nums; }
+.quo-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.quo-summary { margin: 0; display: grid; gap: 8px; font-variant-numeric: tabular-nums; }
+.quo-summary > div { display: flex; justify-content: space-between; gap: 16px; }
+.quo-summary dd { margin: 0; text-align: right; }
+.quo-summary .quo-grand { padding: 8px 0; border-block: 1px solid var(--app-line); font-size: 1.25rem; font-weight: 700; color: var(--ion-color-primary); }
+.quo-linked { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; padding: 4px 4px 4px 14px; border-radius: var(--app-radius-small); background: var(--app-surface-tint); }
+.app-detail > .quo-linked { margin-bottom: 16px; }
+.quo-status { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.quo-confirm { margin-bottom: 16px; }
+.quo-confirm p { margin: 0; line-height: 1.45; }
+.quo-filters { margin-top: 8px; grid-template-columns: minmax(0, 1fr); }
+.quo-filters ion-select { --highlight-color-focused: var(--ion-color-primary); }
+.quo-figures > div:last-child { grid-column: 1 / -1; }
+
+@media (min-width: 900px) {
+  .quo-figures > div:last-child { grid-column: auto; }
+  .quo-filters { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+}

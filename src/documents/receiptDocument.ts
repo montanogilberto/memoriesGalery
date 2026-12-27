@@ -1,13 +1,12 @@
-import type { ReceiptInput, ReceiptStatus } from '../api/receiptsApi';
+import type { Receipt } from '../api/receiptsApi';
 import { fmtDocumentDate, fmtMXN } from '../utils/format';
 import { PAGE, printable, type Shape, type Wrap } from './shapes';
 
-export interface ReceiptDocumentData extends ReceiptInput {
-  /** null = vista previa de un recibo que aún no tiene folio. */
-  receiptNumber: number | null;
-  total: number;
-  status: ReceiptStatus;
-}
+/** Solo lo que se imprime: ni la forma de pago, ni la referencia, ni las notas. Sin folio es una vista previa. */
+export type ReceiptDocumentData = Pick<
+  Receipt, 'receiptNumber' | 'receiptDate' | 'customerName' | 'customerPhone' | 'customerAddress' | 'items' | 'subtotal' | 'discountAmount'
+  | 'additionalCharges' | 'additionalChargesLabel' | 'total' | 'status' | 'quotationNumber' | 'balance'
+>;
 
 const COLOR = {
   gradient: { from: '#f6aaab', to: '#8c4f73' },
@@ -26,9 +25,8 @@ const LINE = 12;
 /** Desde aquí va la firma y la despedida; el contenido nunca lo invade. */
 const FOOTER_TOP = 600;
 const BODY_BOTTOM = 752;
-const TOTALS_HEIGHT = 84;
-
-export const receiptFolio = (n: number): string => String(n).padStart(3, '0');
+const ROW = 16;
+const MARKS = { draft: 'SIN CONFIRMAR', confirmed: 'SIN EMITIR', issued: '', cancelled: 'CANCELADO' };
 
 /** Acomoda el recibo en una o más páginas. Un concepto nunca se parte entre páginas. */
 export function receiptPages(data: ReceiptDocumentData, wrap: Wrap): Shape[][] {
@@ -60,13 +58,13 @@ export function receiptPages(data: ReceiptDocumentData, wrap: Wrap): Shape[][] {
   text(LEFT - 3, 107, 'GALLERY', 19, COLOR.accent, { bold: true });
   text(RIGHT - 7, 78, 'RECIBO DE PAGO', 28, COLOR.ink, { bold: true, align: 'right' });
   text(412, 117, 'Fecha:', 10, COLOR.ink, { align: 'right' });
-  text(RIGHT - 7, 117, fmtDocumentDate(data.receiptDate), 9.5, COLOR.ink, { bold: true, align: 'right' });
+  text(RIGHT - 7, 117, data.receiptDate ? fmtDocumentDate(data.receiptDate) : 'Al emitir', 9.5, COLOR.ink, { bold: true, align: 'right' });
   text(412, 134, 'Número:', 10, COLOR.ink, { align: 'right' });
   text(
-    RIGHT - 7, 134, data.receiptNumber === null ? 'Al guardar' : receiptFolio(data.receiptNumber), 9.5, COLOR.ink,
+    RIGHT - 7, 134, data.receiptNumber ?? 'Al emitir', 9.5, COLOR.ink,
     { bold: true, align: 'right' },
   );
-  if (data.status === 'cancelled') text(LEFT - 3, 138, 'CANCELADO', 16, COLOR.cancelled, { bold: true });
+  if (MARKS[data.status]) text(LEFT - 3, 138, MARKS[data.status], 16, COLOR.cancelled, { bold: true });
 
   const columns: [number, number, string, string][] = [
     [84, 128, 'NOMBRE:', data.customerName],
@@ -99,12 +97,37 @@ export function receiptPages(data: ReceiptDocumentData, wrap: Wrap): Shape[][] {
   }
 
   // Totales, firma y despedida van juntos en la última página.
-  if (y + TOTALS_HEIGHT > FOOTER_TOP) newPage();
-  text(COL_CURRENCY, y + 20, 'Sub-total', 10, COLOR.muted, { align: 'center' });
-  text(RIGHT - 12, y + 20, fmtMXN(data.total), 10, COLOR.ink, { bold: true, align: 'right' });
-  page.push({ kind: 'rect', x: 348, y: y + 43, w: RIGHT - 348, h: 34, r: 5, fill: COLOR.total });
-  text(360, y + 65.5, 'TOTAL', 14, '#ffffff', { bold: true });
-  text(RIGHT - 12, y + 65.5, fmtMXN(data.total), 15, '#ffffff', { bold: true, align: 'right' });
+  const amounts: [string[], string][] = [
+    [['Sub-total'], fmtMXN(data.subtotal)],
+    ...(data.discountAmount > 0 ? [[['Descuento'], `-${fmtMXN(data.discountAmount)}`] as [string[], string]] : []),
+    ...(data.additionalCharges > 0
+      ? [[wrap(printable(data.additionalChargesLabel.trim() || 'Cargos adicionales'), 10, false, 95), fmtMXN(data.additionalCharges)] as [string[], string]]
+      : []),
+  ];
+  const account: [string, number][] = data.balance ? [
+    ['Total de la cotización', data.balance.quotationTotal], ['Pagos anteriores', data.balance.previousPaid],
+    ['Este pago', data.balance.currentPayment], ['Total recibido', data.balance.cumulativePaid], ['Saldo restante', data.balance.remainingBalance],
+  ] : [];
+  const amountsHeight = 4 + amounts.reduce((sum, [lines]) => sum + ROW + (lines.length - 1) * LINE, 0);
+  const totalsHeight = Math.max(amountsHeight + 57, account.length ? 30 + account.length * ROW : 0);
+  if (y + totalsHeight > FOOTER_TOP) newPage();
+  if (account.length) {
+    text(LEFT, y + 20, `COTIZACIÓN ${data.quotationNumber ?? ''}`, 8.5, COLOR.muted, { bold: true });
+    account.forEach(([label, value], i) => {
+      const bold = i === account.length - 1;
+      text(LEFT, y + 38 + i * ROW, label, 9.5, bold ? COLOR.ink : COLOR.muted, { bold });
+      text(320, y + 38 + i * ROW, fmtMXN(value), 9.5, COLOR.ink, { bold, align: 'right' });
+    });
+  }
+  let rowY = y + 20;
+  for (const [lines, value] of amounts) {
+    lines.forEach((l, n) => text(360, rowY + n * LINE, l, 10, COLOR.muted));
+    text(RIGHT - 12, rowY, value, 10, COLOR.ink, { bold: true, align: 'right' });
+    rowY += ROW + (lines.length - 1) * LINE;
+  }
+  page.push({ kind: 'rect', x: 348, y: y + amountsHeight + 13, w: RIGHT - 348, h: 34, r: 5, fill: COLOR.total });
+  text(360, y + amountsHeight + 35.5, 'TOTAL', 14, '#ffffff', { bold: true });
+  text(RIGHT - 12, y + amountsHeight + 35.5, fmtMXN(data.total), 15, '#ffffff', { bold: true, align: 'right' });
 
   page.push({ kind: 'line', x1: 79, x2: 539, y: 623, color: COLOR.rule });
   text(306, 641, 'Firma de recibido', 9.5, COLOR.ink, { bold: true, align: 'center' });
@@ -118,3 +141,12 @@ export function receiptPages(data: ReceiptDocumentData, wrap: Wrap): Shape[][] {
   }
   return pages;
 }
+
+/** Mensaje para acompañar el PDF de un recibo emitido. */
+export const receiptMessage = (r: Pick<Receipt, 'customerName' | 'receiptNumber' | 'total'>): string => [
+  `Hola, ${r.customerName}.`,
+  'Te compartimos tu recibo de pago de MEMORIES GALLERY.',
+  `Recibo: ${r.receiptNumber}.`,
+  `Cantidad recibida: ${fmtMXN(r.total)} MXN.`,
+  '¡Agradecemos tu confianza!',
+].join('\n');

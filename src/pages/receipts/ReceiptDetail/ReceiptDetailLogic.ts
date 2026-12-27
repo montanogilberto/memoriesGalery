@@ -4,6 +4,7 @@ import { useParams } from 'react-router-dom';
 import { ModuleUnavailableError } from '../../../api/errors';
 import { cancelReceipt, getReceipt, type Receipt } from '../../../api/receiptsApi';
 import { receiptFolio, receiptPages } from '../../../documents/receiptDocument';
+import { usePdfFile } from '../../../hooks/usePdfFile';
 import { usePdfTools } from '../../../hooks/usePdfTools';
 import { useToast } from '../../../hooks/useToast';
 import { notifyDataChanged } from '../../../utils/refreshBus';
@@ -32,31 +33,9 @@ export function useReceiptDetail() {
 
   const pages = useMemo(() => (receipt && pdf ? receiptPages(receipt, pdf.wrap) : null), [receipt, pdf]);
 
-  const file = useMemo(() => {
-    if (!receipt || !pdf || !pages) return null;
-    const name = `Recibo ${receiptFolio(receipt.receiptNumber)}`;
-    return new File([pdf.toPdf(pages, name)], `${name.replace(' ', '-')}.pdf`, { type: 'application/pdf' });
-  }, [receipt, pdf, pages]);
-  const canShare = file !== null && !!navigator.canShare?.({ files: [file] });
-
-  const download = () => {
-    if (!file) return;
-    const url = URL.createObjectURL(file);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = file.name;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 60_000);
-  };
-
-  const share = async () => {
-    if (!file) return;
-    try {
-      await navigator.share({ files: [file], title: 'Recibo de pago · MEMORIES GALLERY' });
-    } catch (err) {
-      if ((err as DOMException).name !== 'AbortError') showToast('No se pudo compartir. Descarga el PDF.', 'danger');
-    }
-  };
+  const { canShare, download, share } = usePdfFile(
+    pdf, pages, receipt ? `Recibo ${receiptFolio(receipt.receiptNumber)}` : '', showToast,
+  );
 
   const cancel = async () => {
     setCancelling(true);

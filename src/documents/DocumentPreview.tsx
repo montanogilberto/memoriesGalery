@@ -8,7 +8,7 @@ function ShapeView({ shape: s, gradientId }: { shape: Shape; gradientId: string 
   if (s.kind === 'line') return <line x1={s.x1} x2={s.x2} y1={s.y} y2={s.y} stroke={s.color} strokeWidth={0.75} />;
   if (s.kind === 'text') {
     return (
-      <text x={s.x} y={s.y} fontSize={s.size} fontWeight={s.bold ? 700 : 400} fill={s.color} textAnchor={ANCHOR[s.align ?? 'left']}>
+      <text x={s.x} y={s.y} fontSize={s.size} fontWeight={s.bold ? 700 : 400} fontStyle={s.italic ? 'italic' : undefined} fill={s.color} textAnchor={ANCHOR[s.align ?? 'left']}>
         {s.text}
       </text>
     );

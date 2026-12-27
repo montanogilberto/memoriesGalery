@@ -49,7 +49,7 @@ export function CustomerDetailView() {
               {data.quotations.length === 0 && <p className="app-note">Todavía no tiene cotizaciones.</p>}
               <IonList lines="none">
                 {data.quotations.map(q => (
-                  <IonItem key={q.quotationId}>
+                  <IonItem key={q.quotationId} routerLink={`/quotations/${q.quotationId}`} detail>
                     <IonLabel className="ion-text-wrap"><h3>{q.quotationNumber}</h3><p>{fmtDay(q.createdDate)}</p></IonLabel>
                     <div slot="end" className="app-amount"><strong>{fmtMXN(q.total)}</strong><StatusBadge status={q.status} map={QUOTATION_STATUS} /></div>
                   </IonItem>
