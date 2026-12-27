@@ -1,0 +1,31 @@
+/* Teléfono primero: marca arriba, formulario debajo. */
+.login { min-height: 100%; display: flex; flex-direction: column; }
+.login-brand {
+  background:
+    radial-gradient(circle at 100% 62%, var(--app-bubble) 0 56px, transparent 57px),
+    radial-gradient(circle at 90% 12%, var(--app-bubble) 0 20px, transparent 21px),
+    radial-gradient(circle at 78% 88%, var(--app-bubble) 0 14px, transparent 15px),
+    var(--app-gradient);
+  color: var(--ion-color-primary-contrast);
+  padding: calc(40px + var(--ion-safe-area-top, 0px)) 24px 36px;
+}
+.login-wordmark { margin: 0; font-family: var(--app-font-brand); font-size: 2.75rem; font-weight: 400; line-height: 1.05; }
+.login-wordmark::after { content: ''; display: block; width: 56px; height: 3px; margin-top: 14px; background: var(--app-gold); }
+.login-tagline { margin: 14px 0 0; max-width: 28ch; line-height: 1.45; }
+.login-form {
+  width: 100%; max-width: 440px; margin: 0 auto; box-sizing: border-box;
+  display: flex; flex-direction: column; gap: 16px;
+  padding: 32px 24px calc(32px + var(--ion-safe-area-bottom, 0px));
+}
+.login-form h1 { margin: 0; font-family: var(--app-font-heading); font-size: 1.75rem; font-weight: 700; color: var(--ion-color-primary); }
+.login-form ion-input { --border-radius: var(--app-radius-control); --highlight-color-focused: var(--ion-color-primary); min-height: 60px; }
+.login-demo { margin: 0; padding: 12px; border-radius: var(--app-radius-small); background: var(--app-surface-tint); }
+.login-busy { margin-inline-start: 10px; }
+
+@media (min-width: 768px) {
+  .login { flex-direction: row; }
+  .login-brand { flex: 0 0 42%; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; padding: 56px 48px; }
+  .login-wordmark { font-size: clamp(3.25rem, 6.5vw, 5rem); max-width: 9ch; }
+  .login-form { flex: 0 1 440px; margin: auto; }
+}
+.login-form > ion-button { margin-inline: 0; }

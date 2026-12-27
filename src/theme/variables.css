@@ -1,0 +1,57 @@
+/* Tokens de MEMORIES GALLERY. Las páginas solo usan var(--…), nunca colores literales.
+   Verde, degradado y tipografías tomados de la propuesta de aplicación (noviembre 2026). */
+:root {
+  --ion-font-family: 'Inter Variable', Arial, sans-serif;
+  --app-font-heading: 'Lora Variable', Georgia, serif;
+  --app-font-brand: 'Felipa', 'Apple Chancery', cursive;
+
+  --ion-color-primary: #2e7d32;
+  --ion-color-primary-rgb: 46, 125, 50;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #286e2c;
+  --ion-color-primary-tint: #438a47;
+
+  --ion-color-success: #15803d;
+  --ion-color-success-contrast: #ffffff;
+  --ion-color-warning: #b45309;
+  --ion-color-warning-contrast: #ffffff;
+  --ion-color-danger: #b91c1c;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-medium: #5c665f;
+  --ion-color-medium-contrast: #ffffff;
+
+  --ion-background-color: #ffffff;
+  --ion-text-color: #2b302d;
+  --app-surface: #f7f9f3;
+  --app-surface-tint: #eef5e6;
+  --app-line: #e0e8d8;
+
+  --app-gold: #d9a520;
+  /* El texto blanco va siempre del lado oscuro (izquierda); el lima es solo decorativo. */
+  --app-gradient: linear-gradient(125deg, #2e7d32 0%, #3a8a3a 45%, #5aaa4a 72%, #b8d430 100%);
+  --app-gradient-bar: linear-gradient(90deg, #2e7d32, #5aaa4a 50%, #b8d430);
+  --app-bubble: rgba(255, 255, 255, .22);
+
+  --app-radius-control: 12px;
+  --app-radius-small: 8px;
+  --app-radius-card: 16px;
+}
+
+ion-button {
+  --border-radius: var(--app-radius-control);
+  --box-shadow: none;
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 600;
+}
+ion-badge { border-radius: var(--app-radius-small); font-weight: 600; padding: 4px 8px; }
+
+/* Barra superior de todas las páginas: filo en degradado sobre blanco. */
+.app-toolbar, .dash-toolbar {
+  --background: var(--app-gradient-bar) top / 100% 4px no-repeat, var(--ion-background-color);
+  --color: var(--ion-color-primary);
+  --border-color: var(--app-line);
+  --padding-top: 4px;
+}
+.app-toolbar ion-title { font-family: var(--app-font-heading); font-weight: 700; }

@@ -1,0 +1,18 @@
+/* Aspecto de todos los IonToast; el significado lo da `color`. */
+ion-toast {
+  --toast-accent: var(--ion-color-primary);
+  --background: var(--app-surface-tint);
+  --color: var(--ion-text-color);
+  --border-radius: var(--app-radius-card);
+  --border-width: 1px 1px 1px 6px;
+  --border-style: solid;
+  --border-color: var(--toast-accent);
+  --box-shadow: 0 10px 28px rgba(20, 45, 30, .22);
+  --max-width: 520px;
+}
+ion-toast.ion-color { --ion-color-base: var(--background) !important; --ion-color-contrast: var(--ion-text-color) !important; }
+ion-toast.ion-color-success { --toast-accent: var(--ion-color-success); --background: #f0fdf4; }
+ion-toast.ion-color-warning { --toast-accent: var(--ion-color-warning); --background: #fffbeb; }
+ion-toast.ion-color-danger { --toast-accent: var(--ion-color-danger); --background: #fef2f2; }
+ion-toast::part(icon) { color: var(--toast-accent); }
+ion-toast::part(message) { font-weight: 500; line-height: 1.4; }

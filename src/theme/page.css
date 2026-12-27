@@ -1,0 +1,56 @@
+/* Teléfono primero; formulario y vista previa lado a lado desde 900px. */
+.app-page { max-width: 1120px; margin: 0 auto; padding: 16px 16px calc(32px + var(--ion-safe-area-bottom, 0px)); }
+.app-page h2 { margin: 8px 0 0; font-family: var(--app-font-heading); font-size: 1.125rem; font-weight: 700; color: var(--ion-color-primary); }
+.app-list, .app-detail { max-width: 760px; }
+
+.app-page ion-list { padding: 0; margin-top: 12px; border: 1px solid var(--app-line); border-radius: var(--app-radius-control); overflow: hidden; }
+.app-page ion-item { --padding-start: 14px; --inner-padding-end: 8px; }
+.app-page ion-item:nth-child(odd) { --background: var(--app-surface); }
+.app-page ion-item h3 { font-weight: 600; }
+.app-page ion-item p { color: var(--ion-color-medium); }
+.app-amount { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; font-variant-numeric: tabular-nums; }
+
+.app-form { display: flex; flex-direction: column; gap: 16px; }
+.app-form ion-input, .app-form ion-textarea { --border-radius: var(--app-radius-control); }
+.app-form > ion-button { margin-inline: 0; }
+.app-item { display: grid; gap: 12px; padding: 14px; border: 1px solid var(--app-line); border-radius: var(--app-radius-control); background: var(--app-surface); }
+.app-item ion-input, .app-item ion-textarea { --background: var(--ion-background-color); }
+.app-item-row { display: flex; align-items: center; gap: 8px; }
+.app-total { display: flex; justify-content: space-between; margin: 0; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.app-busy { margin-inline-start: 10px; }
+.app-columns { display: grid; gap: 28px; }
+.app-columns section h2 { margin-bottom: 12px; }
+.app-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+
+@media (min-width: 900px) {
+  .app-page { padding: 24px 32px 48px; }
+  .app-columns { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: start; }
+}
+
+/* Listas con búsqueda */
+.app-tools { display: grid; gap: 8px; }
+.app-tools ion-searchbar { padding: 0; --border-radius: var(--app-radius-control); --box-shadow: none; --background: var(--app-surface); }
+.app-tools ion-toggle { padding: 4px 2px; }
+.app-note { margin: 12px 0 0; color: var(--ion-color-medium); }
+.app-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: -8px; }
+
+/* Ficha: datos y resumen */
+.app-facts { margin: 0; display: grid; gap: 12px; }
+.app-facts dt { font-size: .875rem; color: var(--ion-color-medium); }
+.app-facts dd { margin: 2px 0 0; white-space: pre-line; overflow-wrap: anywhere; }
+.app-figures { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 20px 0; }
+.app-figures > div { background: var(--app-surface); padding: 14px; border: 1px solid var(--app-line); border-radius: var(--app-radius-control); }
+.app-figures dt { font-size: .875rem; color: var(--ion-color-medium); }
+.app-figures dd { margin: 4px 0 0; font-size: 1.125rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.app-section { margin-top: 24px; }
+
+@media (min-width: 900px) {
+  .app-figures { grid-template-columns: repeat(3, 1fr); }
+  .app-facts { grid-template-columns: 1fr 1fr; }
+}
+
+/* Menú de secciones */
+.app-menu { --side-max-width: 280px; }
+.app-menu ion-title { font-family: var(--app-font-brand); font-size: 1.25rem; font-weight: 400; letter-spacing: 0; }
+.app-menu-current { --background: var(--app-surface-tint); --color: var(--ion-color-primary); font-weight: 600; }
+.app-menu-current ion-icon { color: var(--ion-color-primary); }
